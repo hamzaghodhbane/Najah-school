@@ -376,4 +376,32 @@ function messagesView() {
     const thread = MESSAGES.filter(m => m.sid == msgTo);
     return `<button class="link" onclick="msgTo=null;render()">← المحادثات</button>
       <div class="card"><h3>${s ? s.name : ""}</h3>
-        ${thread.map(m => `<div class="bubble ${m.from === me.name ? "me" : ""}"><small>${m.from} · ${m.ti
+        ${thread.map(m => `<div class="bubble ${m.from === me.name ? "me" : ""}"><small>${m.from} · 
+                ${thread.map(m => `<div class="bubble ${m.from === me.name ? "me" : ""}"><small>${m.from} · ${m.time}</small><p>${m.text}</p></div>`).join("") || "<p class='mut'>ما فماش رسائل</p>"}
+        <textarea id="mt" placeholder="اكتب رسالة..."></textarea>
+        <button class="btn" onclick="sendMsg()">إرسال</button>
+      </div>`;
+  }
+  return `<div class="card"><h3>المحادثات</h3>
+    ${visibleStudents().map(s => `<div class="row click" onclick="msgTo=${s.id};render()">
+      <div><b>${s.name}</b><br><small>${me.role === "parent" ? "المدرسة / المعلم" : "ولي " + s.name}</small></div>
+      <small>${MESSAGES.filter(m => m.sid == s.id).length} رسالة</small></div>`).join("")}
+  </div>`;
+}
+function sendMsg() {
+  const t = $("mt").value.trim();
+  if (!t) return;
+  MESSAGES.push({ sid: msgTo, from: me.name, text: t, time: new Date().toTimeString().slice(0, 5) });
+  render();
+}
+
+function accountView() {
+  return `<div class="card"><h3>${me.name}</h3>
+    <p class="mut" style="margin-bottom:12px">الدور: ${ROLE_LABEL[me.role]}</p>
+    <button class="btn red" onclick="logout()">تسجيل الخروج</button></div>`;
+}
+
+render();
+</script>
+</body>
+</html>
