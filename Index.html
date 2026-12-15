@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="application-name" content="النجاح">
+<meta name="apple-mobile-web-app-title" content="النجاح">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>المدرسة الابتدائية الخاصة النجاح بمنزل حياة</title>
+<style>
+:root{--g:#0b6b4f;--bg:#f7f4ea;--tx:#1d2733;--mut:#7a8590;--line:#e6e0cf}
+*{box-sizing:border-box;margin:0;padding:0;font-family:inherit}
+body{font-family:Tahoma,Arial,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:76px}
+header{background:linear-gradient(135deg,#0e3b2e,var(--g));color:#fff;padding:18px 16px 26px}
+.hd{display:flex;justify-content:space-between;align-items:center}
+.hd h2{font-size:20px;margin-top:4px}
+.badge{background:rgba(255,255,255,.2);padding:4px 10px;border-radius:20px;font-size:13px}
+main{padding:14px;margin-top:-14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.st{text-align:center}
+.st b{display:block;font-size:22px;color:var(--g)}
+.st span{font-size:13px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.act{font-size:15px;text-align:center;cursor:pointer}
+h3{font-size:17px;margin:4px 0 10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid #eee}
+.row:last-child{border-bottom:0}
+.click{cursor:pointer}
+.kv{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee}
+.mut{color:var(--mut);font-size:13px;margin-bottom:8px}
+.ok{color:var(--g);font-weight:bold}
+.no{color:#c0392b;font-weight:bold}
+.bar{height:8px;background:#eee;border-radius:8px;margin:10px 0;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--g)}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;margin:6px 0 10px;font-size:16px;background:#fff}
+label{font-size:14px}
+textarea{min-height:70px}
+.btn{width:100%;padding:13px;border:0;border-radius:14px;background:var(--g);color:#fff;font-size:16px;cursor:pointer}
+.btn.red{background:#c0392b}
+.tog{border:0;padding:8px 12px;border-radius:10px;font-size:13px;cursor:pointer}
+.tog.on{background:#dff3e8;color:var(--g)}
+.tog.off{background:#fde2e0;color:#c0392b}
+.bubble{background:#f1efe6;border-radius:12px;padding:10px;margin:8px 0}
+.bubble.me{background:#dff3e8}
+.bubble p{margin-top:4px}
+.bubble small{color:var(--mut)}
+.link{background:none;border:0;color:var(--g);font-size:15px;margin-bottom:8px;cursor:pointer}
+.login{max-width:380px;margin:40px auto;background:#fff;padding:24px;border-radius:20px;border:1px solid var(--line);text-align:center}
+.login label{display:block;text-align:right;margin-top:8px}
+.logo{font-size:48px}
+.hint{font-size:12px;color:var(--mut);margin-top:12px;line-height:1.8}
+.err{color:#c0392b;margin-top:8px;min-height:20px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid var(--line);padding:6px 0 env(safe-area-inset-bottom,6px)}
+nav button{flex:1;background:none;border:0;font-size:18px;color:var(--mut);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button span{font-size:11px}
+nav button.on{color:var(--g);font-weight:bold}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const FEE = 150, MONTHS = 10, YEAR_TOTAL = FEE * MONTHS;
+const PLANS = {
+  annual: { label: "دفعة وحدة للسنة كاملة", n: 1 },
+  trimester: { label: "كل ثلاثي", n: 3 },
+  monthly: { label: "كل شهر", n: 10 }
+};
+const DEMO_USERS = [
+  { email: "admin@school.tn", pass: "1234", name: "المديرة", role: "admin" },
+  { email: "teacher@school.tn", pass: "1234", name: "معلم القسم", role: "teacher", teacherId: "t1", classId: "c1" },
+  { email: "parent@school.tn", pass: "1234", name: "ولي آدم", role: "parent", childId: 1 }
+];
+const CLASSES = [{ id: "c1", name: "السنة الأولى أ" }, { id: "c2", name: "السنة الثانية ب" }];
+const TEACHERS = [
+  { id: "t1", name: "معلم القسم", pay: "hourly", rate: 20 },
+  { id: "t2", name: "معلمة الإنجليزية", pay: "monthly", rate: 1000 }
+];
+const DAYS = ["الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة"];
+let STUDENTS = [
+  { id: 1, name: "آدم بن سالم", classId: "c1", plan: "trimester" },
+  { id: 2, name: "ياسمين الغربي", classId: "c1", plan: "monthly" },
+  { id: 3, name: "يوسف العياري", classId: "c1", plan: "annual" },
+  { id: 4, name: "ريم بوعزيز", classId: "c1", plan: "monthly" },
+  { id: 5, name: "أمين الحاجي", classId: "c2", plan: "trimester" },
+  { id: 6, name: "سارة النفزي", classId: "c2", plan: "monthly" }
+];
+let PAYMENTS = [
+  { sid: 1, amount: 500, date: "2026-09-10", no: "R-001" },
+  { sid: 2, amount: 150, date: "2026-09-12", no: "R-002" },
+  { sid: 5, amount: 500, date: "2026-09-15", no: "R-003" }
+];
+let SLOTS = [
+  { id: 1, day: 0, start: 8, dur: 1, classId: "c1", teacherId: "t1", subject: "عربية" },
+  { id: 2, day: 0, start: 9, dur: 1, classId: "c1", teacherId: "t2", subject: "إنجليزية" },
+  { id: 3, day: 1, start: 8, dur: 2, classId: "c1", teacherId: "t1", subject: "رياضيات" },
+  { id: 4, day: 0, start: 8, dur: 1, classId: "c2", teacherId: "t2", subject: "إنجليزية" }
+];
+let ATTENDED = {};
+let ABSENCES = {};
+let MESSAGES = [
+  { sid: 1, from: "معلم القسم", text: "صباح الخير، آدم تأخر اليوم ساعة، نرجو المتابعة.", time: "08:10" }
+];
+let me = null, tab = "home", sub = null, msgTo = null, openSid = null, selClass = "c1";
+let dayPick = (() => { const d = new Date().getDay(); return d >= 1 && d <= 5 ? d - 1 : 0; })();
+
+const $ = id => document.getElementById(id);
+const today = () => new Date().toISOString().slice(0, 10);
+const cname = id => (CLASSES.find(c => c.id === id) || {}).name || "";
+const tname = id => (TEACHERS.find(t => t.id === id) || {}).name || "";
+const paid = sid => PAYMENTS.filter(p => p.sid == sid).reduce((a, p) => a + p.amount, 0);
+const balance = sid => YEAR_TOTAL - paid(sid);
+const installment = plan => YEAR_TOTAL / PLANS[plan].n;
+const collected = () => PAYMENTS.reduce((a, p) => a + p.amount, 0);
+const visibleStudents = () => {
+  if (me.role === "admin") return STUDENTS;
+  if (me.role === "teacher") return STUDENTS.filter(s => s.classId === me.classId);
+  return STUDENTS.filter(s => s.id === me.childId);
+};
+const hoursOf = tid => Object.keys(ATTENDED).reduce((sum, k) => {
+  const s = SLOTS.find(x => x.id == k.split("|")[0]);
+  return s && s.teacherId === tid ? sum + s.dur : sum;
+}, 0);
+const teacherPay = t => t.pay === "hourly" ? hoursOf(t.id) * t.rate : t.rate;
+
+function login() {
+  const e = $("em").value.trim(), p = $("pw").value;
+  const u = DEMO_USERS.find(x => x.email === e && x.pass === p);
+  if (!u) { $("err").textContent = "البريد أو كلمة السر غالطين"; return; }
+  me = u; tab = "home"; sub = null; msgTo = null; openSid = null;
+  render();
+}
+function logout() { me = null; render(); }
+function go(t) { tab = t; sub = null; msgTo = null; openSid = null; render(); window.scrollTo(0, 0); }
+function openSub(s) { sub = s; msgTo = null; render(); window.scrollTo(0, 0); }
+
+const NAV = {
+  admin: [["home", "🏠", "الرئيسية"], ["students", "🎓", "التلاميذ"], ["finance", "💰", "المالية"], ["schedule", "🗓️", "الجداول"], ["account", "👤", "حسابي"]],
+  teacher: [["home", "🏠", "الرئيسية"], ["students", "🎓", "قسمي"], ["finance", "💰", "ساعاتي"], ["schedule", "🗓️", "جدولي"], ["account", "👤", "حسابي"]],
+  parent: [["home", "🏠", "الرئيسية"], ["students", "💰", "الخلاص"], ["schedule", "🗓️", "جدول ولدي"], ["account", "👤", "حسابي"]]
+};
+const VIEWS = { home: homeView, students: studentsView, finance: financeView, schedule: scheduleView, account: accountView };
+const SUBS = { absences: absencesView, messages: messagesView };
+const ROLE_LABEL = { admin: "إدارة", teacher: "معلم", parent: "ولي" };
+
+function render() {
+  const root = $("root");
+  if (!me) { root.innerHTML = loginView(); return; }
+  const body = sub
+    ? `<button class="link" onclick="sub=null;msgTo=null;render()">← رجوع</button>${SUBS[sub]()}`
+    : VIEWS[tab]();
+  root.innerHTML = `
+    <header><div class="hd"><div><small>مرحبا</small><h2>${me.name}</h2></div>
+    <span class="badge">${ROLE_LABEL[me.role]}</span></div></header>
+    <main>${body}</main>
+    <nav>${NAV[me.role].map(([t, i, l]) =>
+      `<button class="${!sub && tab === t ? "on" : ""}" onclick="go('${t}')">${i}<span>${l}</span></button>`).join("")}</nav>`;
+}
+
+function loginView() {
+  return `<div class="login">
+    <div class="logo">🏫</div>
+    <h1 style="font-size:20px">المدرسة الابتدائية الخاصة<br>النجاح بمنزل حياة</h1>
+    <p class="mut" style="margin-top:4px">نسخة تجريبية ببيانات وهمية</p>
+    <label>البريد الإلكتروني</label>
+    <input id="em" value="admin@school.tn" dir="ltr">
+    <label>كلمة السر</label>
+    <input id="pw" type="password" value="1234" dir="ltr">
+    <button class="btn" onclick="login()">دخول</button>
+    <p id="err" class="err"></p>
+    <p class="hint">حسابات تجريبية (كلمة السر 1234):<br>admin@school.tn ← المديرة<br>teacher@school.tn ← معلم القسم<br>parent@school.tn ← ولي التلميذ</p>
+  </div>`;
+}
+
+function homeView() {
+  if (me.role === "parent") {
+    const s = visibleStudents()[0];
+    return `<div class="card"><h3>${s.name}</h3><p class="mut">${cname(s.classId)} · ${PLANS[s.plan].label}</p>
+      <div class="kv"><span>خلص</span><b class="ok">${paid(s.id)} د</b></div>
+      <div class="kv"><span>الباقي</span><b class="no">${balance(s.id)} د</b></div></div>
+      <h3>إجراءات سريعة</h3>
+      <div class="grid">
+        <button class="card act" onclick="go('schedule')">🗓️ جدول ولدي</button>
+        <button class="card act" onclick="go('students')">💰 الخلاص والوصولات</button>
+        <button class="card act" onclick="openSub('messages')">💬 رسالة للمعلم</button>
+      </div>`;
+  }
+  if (me.role === "teacher") {
+    const list = visibleStudents();
+    const absent = list.filter(s => ABSENCES[today() + "|" + s.id]).length;
+    return `<div class="stats">
+        <div class="card st"><b>${list.length}</b><span>تلاميذ القسم</span></div>
+        <div class="card st"><b>${absent}</b><span>غيابات اليوم</span></div>
+        <div class="card st"><b>${hoursOf(me.teacherId)}</b><span>ساعات مسجلة</span></div>
+        <div class="card st"><b>${SLOTS.filter(s => s.teacherId === me.teacherId).length}</b><span>حصص في الأسبوع</span></div>
+      </div>
+      <h3>إجراءات سريعة</h3>
+      <div class="grid">
+        <button class="card act" onclick="openSub('absences')">📋 تسجيل الغيابات</button>
+        <button class="card act" onclick="openSub('messages')">💬 رسالة لولي</button>
+        <button class="card act" onclick="go('schedule')">🗓️ جدولي</button>
+      </div>`;
+  }
+  const absent = STUDENTS.filter(s => ABSENCES[today() + "|" + s.id]).length;
+  const expected = STUDENTS.length * YEAR_TOTAL;
+  return `<div class="stats">
+      <div class="card st"><b>${STUDENTS.length}</b><span>التلاميذ</span></div>
+      <div class="card st"><b>${collected()} د</b><span>المحصّل</span></div>
+      <div class="card st"><b>${expected - collected()} د</b><span>المتبقي</span></div>
+      <div class="card st"><b>${absent}</b><span>غيابات اليوم</span></div>
+    </div>
+    <h3>إجراءات سريعة</h3>
+    <div class="grid">
+      <button class="card act" onclick="go('finance')">💰 تسجيل خلاص</button>
+      <button class="card act" onclick="openSub('absences')">📋 الغيابات</button>
+      <button class="card act" onclick="openSub('messages')">💬 الرسائل</button>
+      <button class="card act" onclick="go('schedule')">🗓️ الجداول</button>
+    </div>`;
+}
+
+function paymentCard(s) {
+  const recs = PAYMENTS.filter(p => p.sid == s.id);
+  return `<div class="card"><h3>${s.name}</h3><p class="mut">${cname(s.classId)}</p>
+    <label>طريقة الخلاص</label>
+    <select onchange="setPlan(${s.id},this.value)">
+      ${Object.entries(PLANS).map(([k, v]) => `<option value="${k}" ${k === s.plan ? "selected" : ""}>${v.label}</option>`).join("")}
+    </select>
+    <p class="mut">القسط: ${installment(s.plan)} د · المجموع السنوي: ${YEAR_TOTAL} د</p>
+    <div class="bar"><i style="width:${Math.min(100, paid(s.id) / YEAR_TOTAL * 100)}%"></i></div>
+    <div class="kv"><span>خلص</span><b class="ok">${paid(s.id)} د</b></div>
+    <div class="kv"><span>الباقي</span><b class="no">${balance(s.id)} د</b></div>
+    <h3 style="margin-top:14px">الوصولات</h3>
+    ${recs.map(p => `<div class="row"><span>وصل ${p.no}</span><small>${p.date} · ${p.amount} د</small></div>`).join("") || "<p class='mut'>ما فماش وصولات</p>"}
+  </div>`;
+}
+function setPlan(sid, plan) {
+  const s = STUDENTS.find(x => x.id == sid);
+  if (s) s.plan = plan;
+  render();
+}
+
+function studentsView() {
+  if (me.role === "parent") return paymentCard(visibleStudents()[0]);
+  if (me.role === "admin" && openSid !== null) {
+    const s = STUDENTS.find(x => x.id == openSid);
+    return `<button class="link" onclick="openSid=null;render()">← كل التلاميذ</button>${paymentCard(s)}`;
+  }
+  const list = visibleStudents();
+  const addForm = me.role === "admin" ? `<div class="card">
+      <h3>إضافة تلميذ</h3>
+      <input id="sn" placeholder="اسم التلميذ">
+      <select id="sc2">${CLASSES.map(c => `<option value="${c.id}">${c.name}</option>`).join("")}</select>
+      <select id="sp">${Object.entries(PLANS).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join("")}</select>
+      <button class="btn" onclick="addStudent()">حفظ</button></div>` : "";
+  return `${addForm}<div class="card">
+    <h3>${me.role === "admin" ? "كل التلاميذ" : "تلاميذ القسم"}</h3>
+    ${list.map(s => `<div class="row ${me.role === "admin" ? "click" : ""}" ${me.role === "admin" ? `onclick="openSid=${s.id};render()"` : ""}>
+      <div><b>${s.name}</b><br><small>${cname(s.classId)}${me.role === "admin" ? " · " + PLANS[s.plan].label : ""}</small></div>
+      ${me.role === "admin" ? `<span class="${balance(s.id) > 0 ? "no" : "ok"}">${balance(s.id) > 0 ? "باقي " + balance(s.id) + " د" : "خالص"}</span>` : ""}
+    </div>`).join("") || "<p class='mut'>ما فماش تلاميذ</p>"}
+  </div>`;
+}
+function addStudent() {
+  const n = $("sn").value.trim();
+  if (!n) return;
+  STUDENTS.push({ id: Date.now(), name: n, classId: $("sc2").value, plan: $("sp").value });
+  render();
+}
+
+function financeView() {
+  if (me.role === "teacher") {
+    const t = TEACHERS.find(x => x.id === me.teacherId);
+    return `<div class="card"><h3>ساعاتي</h3>
+      <div class="kv"><span>عدد الساعات المسجلة</span><b>${hoursOf(t.id)}</b></div>
+      <div class="kv"><span>طريقة الخلاص</span><b>${t.pay === "hourly" ? t.rate + " د / ساعة" : "شهرية ثابتة"}</b></div>
+      <div class="kv"><span>المستحق</span><b class="ok">${teacherPay(t)} د</b></div>
+      <p class="mut" style="margin-top:10px">الساعات تتسجل من طرف الإدارة حسب حضورك في الحصص.</p></div>`;
+  }
+  const expected = STUDENTS.length * YEAR_TOTAL;
+  return `<div class="stats">
+      <div class="card st"><b>${expected} د</b><span>المتوقع</span></div>
+      <div class="card st"><b>${collected()} د</b><span>المحصّل</span></div>
+      <div class="card st"><b>${expected - collected()} د</b><span>المتبقي</span></div>
+      <div class="card st"><b>${PAYMENTS.length}</b><span>الوصولات</span></div>
+    </div>
+    <div class="card"><h3>تسجيل خلاص وإصدار وصل</h3>
+      <select id="ps">${STUDENTS.map(s => `<option value="${s.id}">${s.name} · ${PLANS[s.plan].label}</option>`).join("")}</select>
+      <input id="pa" type="number" placeholder="المبلغ بالدينار (مثلاً 150)">
+      <button class="btn" onclick="addPayment()">تسجيل وإصدار الوصل</button>
+    </div>
+    ${teachersBlock()}`;
+}
+function addPayment() {
+  const sid = +$("ps").value, amt = +$("pa").value;
+  if (!(amt > 0)) return;
+  PAYMENTS.push({ sid, amount: amt, date: today(), no: "R-" + String(PAYMENTS.length + 1).padStart(3, "0") });
+  render();
+}
+
+function teachersBlock() {
+  const slots = SLOTS.filter(s => s.day === dayPick);
+  return `<div class="card"><h3>حضور المعلمين</h3>
+      <select onchange="dayPick=+this.value;render()">
+        ${DAYS.map((d, i) => `<option value="${i}" ${i === dayPick ? "selected" : ""}>${d}</option>`).join("")}
+      </select>
+      ${slots.map(s => {
+        const a = ATTENDED[s.id + "|" + today()];
+        return `<div class="row"><div><b>${tname(s.teacherId)}</b><br><small>${s.start}:00 · ${s.dur} ساعة · ${cname(s.classId)}</small></div>
+          <button class="tog ${a ? "on" : "off"}" onclick="toggleAtt(${s.id})">${a ? "حضر ✅" : "ما حضرش ❌"}</button></div>`;
+      }).join("") || "<p class='mut'>ما فماش حصص في هذا اليوم</p>"}
+    </div>
+    <div class="card"><h3>الخلاص المحسوب للمعلمين</h3>
+      ${TEACHERS.map(t => `<div class="row"><div><b>${t.name}</b><br><small>${t.pay === "hourly"
+        ? hoursOf(t.id) + " ساعة × " + t.rate + " د"
+        : "شهرية ثابتة"}</small></div><b class="ok">${teacherPay(t)} د</b></div>`).join("")}
+    </div>`;
+}
+function toggleAtt(id) {
+  const k = id + "|" + today();
+  if (ATTENDED[k]) delete ATTENDED[k]; else ATTENDED[k] = true;
+  render();
+}
+
+function scheduleView() {
+  let slots = SLOTS;
+  if (me.role === "teacher") slots = SLOTS.filter(s => s.teacherId === me.teacherId);
+  if (me.role === "parent") { const c = visibleStudents()[0].classId; slots = SLOTS.filter(s => s.classId === c); }
+  const addForm = me.role === "admin" ? `<div class="card"><h3>إضافة حصة</h3>
+      <select id="sd">${DAYS.map((d, i) => `<option value="${i}">${d}</option>`).join("")}</select>
+      <input id="sh" type="number" placeholder="ساعة البداية (مثلاً 8)">
+      <input id="sdu" type="number" value="1" placeholder="عدد الساعات">
+      <select id="sc">${CLASSES.map(c => `<option value="${c.id}">${c.name}</option>`).join("")}</select>
+      <select id="st">${TEACHERS.map(t => `<option value="${t.id}">${t.name}</option>`).join("")}</select>
+      <input id="ss" placeholder="المادة">
+      <button class="btn" onclick="addSlot()">حفظ الحصة</button></div>` : "";
+  return addForm + DAYS.map((d, i) => {
+    const day = slots.filter(s => s.day === i).sort((a, b) => a.start - b.start);
+    return `<div class="card"><h3>${d}</h3>
+      ${day.map(s => `<div class="row"><div><b>${s.start}:00 - ${s.start + s.dur}:00 · ${s.subject}</b><br>
+        <small>${cname(s.classId)} · ${tname(s.teacherId)}</small></div></div>`).join("") || "<p class='mut'>لا حصص</p>"}
+    </div>`;
+  }).join("");
+}
+function addSlot() {
+  const start = +$("sh").value;
+  if (!(start > 0)) return;
+  SLOTS.push({ id: Date.now(), day: +$("sd").value, start, dur: +$("sdu").value || 1,
+    classId: $("sc").value, teacherId: $("st").value, subject: $("ss").value.trim() || "—" });
+  render();
+}
+
+function absencesView() {
+  const cls = me.role === "admin" ? selClass : me.classId;
+  const list = STUDENTS.filter(s => s.classId === cls);
+  const picker = me.role === "admin" ? `<select onchange="selClass=this.value;render()">
+      ${CLASSES.map(c => `<option value="${c.id}" ${c.id === cls ? "selected" : ""}>${c.name}</option>`).join("")}</select>`
+    : `<p class="mut">${cname(cls)}</p>`;
+  return `<div class="card"><h3>غيابات اليوم ${today()}</h3>${picker}
+    ${list.map(s => {
+      const absent = ABSENCES[today() + "|" + s.id];
+      return `<div class="row"><span>${s.name}</span>
+        <button class="tog ${absent ? "off" : "on"}" onclick="toggleAbs(${s.id})">${absent ? "غائب ❌" : "حاضر ✅"}</button></div>`;
+    }).join("") || "<p class='mut'>ما فماش تلاميذ</p>"}
+  </div>`;
+}
+function toggleAbs(id) {
+  const k = today() + "|" + id;
+  if (ABSENCES[k]) delete ABSENCES[k]; else ABSENCES[k] = true;
+  render();
+}
+
+function messagesView() {
+  if (msgTo !== null) {
+    const s = STUDENTS.find(x => x.id == msgTo);
+    const thread = MESSAGES.filter(m => m.sid == msgTo);
+    return `<button class="link" onclick="msgTo=null;render()">← المحادثات</button>
+      <div class="card"><h3>${s ? s.name : ""}</h3>
+        ${thread.map(m => `<div class="bubble ${m.from === me.name ? "me" : ""}"><small>${m.from} · ${m.ti
